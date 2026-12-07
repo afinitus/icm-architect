@@ -62,15 +62,17 @@ def straighten(text):
 
 
 def match_in_order(pieces, haystack):
-    """Return (missing_piece, gaps): the first piece not found in order, and the text between pieces."""
+    """Return (missing_piece, gaps): the first piece not found in order, and the text between pieces.
+    A piece must start and end on a word boundary, so "happy" is not found inside "unhappy"."""
     pos, gaps = 0, []
     for k, piece in enumerate(pieces):
-        i = haystack.find(piece, pos)
-        if i < 0:
+        m = re.compile(rf"(?<![a-z0-9]){re.escape(piece)}(?![a-z0-9])").search(haystack, pos)
+        if not m:
             return piece, gaps
+        i = m.start()
         if k:
             gaps.append(haystack[pos:i])
-        pos = i + len(piece)
+        pos = m.end()
     return None, gaps
 
 
